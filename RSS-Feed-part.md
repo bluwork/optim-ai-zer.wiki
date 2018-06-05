@@ -1,6 +1,10 @@
 ## How collecting data from RSS feed works?
 
-For every feed you want to include, you must provide feed link calling function (articles-to-db provider topic). For example, when you from core.clj call function (articles-to-db :reuters :science), this call will collect all articles from reuters science feed and put them in db.
+For every feed you want to include, you must provide feed link calling function (articles-to-db provider topic). For example, when you from core.clj call function
+```
+(articles-to-db :reuters :science)
+```
+this call will collect all articles from [reuters science](http://feeds.reuters.com/reuters/scienceNews) feed and put them in db.
 Entry in database looks like this:
 
 |id|title|link|content|
