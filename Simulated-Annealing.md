@@ -58,7 +58,7 @@ How this algorithm works?
       sol)))
 ```
 
-## How we calculate acceptance probability?
+## How do we calculate acceptance probability?
 
 First, explanation - what ``` curr-dist``` and ``` new-dist``` are?
 
