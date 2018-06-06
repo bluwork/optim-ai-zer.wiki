@@ -1,15 +1,83 @@
-## Optimization method inspired by physics
+## Optimization using simulated annealing algorithm
+
+Simulated Annealing is inspired by the process of annealing in metallurgy. In this natural process a material is heated and slowly cooled under controlled conditions to increase the size of the crystals in the material and reduce their defects. This has the effect of improving the strength and durability of the material. The heat increases the energy of the atoms allowing them to move freely, and the slow cooling schedule allows a new low-energy configuration to be discovered and exploited. 
+
+How this algorithm works? 
+
 * starts with a random solution
+
 * uses variable representing the temperature which start high and gradually gets lower.
 
 * cost is calculated before and after the change, and the costs are compared:
 
-* new cost is lower - new solution becomes the current solution - similar to hill climbing
-
-* new cost is higher - new solution can still become the current solution with a certain probability.
+    * new cost is lower - new solution becomes the current solution - similar to hill climbing
+    * new cost is higher - new solution can still become the current solution with a certain probability.
 
 * temperature: willingness to accept a worse solution
 
-#### Formula: p=e^((-highcost-lowcost)/temperature)
-when starts, temperature is very high, exponent is near 0, probability is almost 1
-when temperature decreases, the difference between the high cost and the low cost becomes more important: bigger diff - lower probability
+    Formula: p=e^((-highcost-lowcost)/temperature)
+    
+    
+* when starts, temperature is very high, exponent is near 0, probability is almost 1
+* when temperature decreases, the difference between the high cost and the low cost becomes more important: bigger diff - lower probability.
+
+## How this algorithm is implemented in optim-AI-zer?
+
+* When function
+    ```
+(sim-ann-articles! reper matrix init-temp cr)
+    ```
+is called, initial data is given as parameters:
+    * initial temperature (e.g. 10000).
+    * cooling rate (e.g. 0.003).
+    * matrix (document term matrix created in the process of [text transformation](https://github.com/masandcomm/optim-ai-zer/wiki/Text-Transformation.md).
+    * reper (in this case index of article for whom we calculate similarity).
+
+* For every loop:
+    * temp decrease, acceptance probability decrease
+    * cost is calculated by calling ``` (calculate-cost matrix reper sol temp)```
+        - if acceptance probability is bigger than random number 0 - 1 new solution is better solution,
+        - if is not, old solution stays for the next iteration.
+
+``` clojure
+(defn calculate-cost
+  "Calculate cost and return old or new solution based on
+   acceptance probability"
+  [matrix reper sol temp]
+  (let [next-sol (u/rand-w-o-num! (mrows matrix) reper)]
+    (if (> (acceptance-probability (u/vec-dist matrix reper sol) (u/vec-dist matrix reper next-sol) temp) (rand))
+      next-sol
+      sol)))
+```
+
+## How we calculate acceptance probability?
+
+First, explanation - what ``` curr-dist``` and ``` new-dist``` are?
+
+They represent cosine distances between two documents in document term matrix.
+
+``` cos-distance = 1 - cos-similarity``` 
+    
+``` curr-dist``` represent cosine distance between our reper document and old 
+solution, and  ``` new-dist``` represents cosine distance between our reper 
+document and new solution.
+
+If ```new-dist``` is smaller, documents are similar, function return probability
+ of 1.0, which indicate that new solution is better solution.
+
+In other case, probability is calculated from formula which will 
+return high probability if temperature is high, and very small value if temperature is near 0. In other
+words, sometimes when temp is very high, worse solution may be accepted as new solution in search
+for global minimum.
+
+``` clojure
+(defn acceptance-probability
+  "Returns probability based on distances and temperature."
+  [curr-dist new-dist temp]
+  (if (< new-dist curr-dist)
+    1.0
+    (Math/exp (/ (- curr-dist new-dist) temp))))
+```
+
+When temperature drops below 1, looping is over and function ```simulate-annealing!```
+returns list of best solutions (indices of documents numbers in db).
