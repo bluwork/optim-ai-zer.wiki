@@ -27,7 +27,7 @@ How this algorithm works?
       
     * initial temperature (e.g. 10000).
     * cooling rate (e.g. 0.003).
-    * matrix (document term matrix created in the process of [text transformation](https://github.com/masandcomm/optim-ai-zer/wiki/Text-Transformation.md).
+    * matrix (document term matrix created in the process of [text transformation](https://github.com/masandcomm/optim-ai-zer/wiki/3-Transformation).
     * reper (in this case index of article for whom we calculate similarity).
     * best represents atom which contains references to best solutions (more similar documents indices).
 ``` clojure
