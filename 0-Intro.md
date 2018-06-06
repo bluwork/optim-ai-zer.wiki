@@ -6,7 +6,7 @@ Essentialy, optim-AI-zer:
 
 * [Collect text](https://github.com/masandcomm/optim-ai-zer/wiki/1-RSS-Feed-collection) from given RSS feed, remove noise and store it to MySQL database.
 
-* [Preprocess text](ttps://github.com/masandcomm/optim-ai-zer/wiki/2-Preproccesing) (tokenize and clean for each article in corpus).
+* [Preprocess text](https://github.com/masandcomm/optim-ai-zer/wiki/2-Preproccesing) (tokenize and clean for each article in corpus).
 
 * Process values given from previous step and create adequate [document term matrix](https://github.com/masandcomm/optim-ai-zer/wiki/3-Transformation).
 
