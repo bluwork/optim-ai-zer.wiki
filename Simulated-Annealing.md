@@ -23,16 +23,24 @@ How this algorithm works?
 
 ## How this algorithm is implemented in optim-AI-zer?
 
-* When function
-    ```
-(sim-ann-articles! reper matrix init-temp cr)
-    ```
-is called, initial data is given as parameters:
+* When function ```(sim-ann-articles! reper matrix init-temp cr)``` is called, initial data is given as parameters:
+      
     * initial temperature (e.g. 10000).
     * cooling rate (e.g. 0.003).
     * matrix (document term matrix created in the process of [text transformation](https://github.com/masandcomm/optim-ai-zer/wiki/Text-Transformation.md).
     * reper (in this case index of article for whom we calculate similarity).
-
+    * best represents atom which contains references to best solutions (more similar documents indices).
+``` clojure
+(defn sim-ann-articles!
+  "Iterative process for article recommendation system"
+  [reper matrix init-temp cr]
+  (let [best (atom [(dec (mrows matrix))])]
+    (loop [temp init-temp sol (inc reper)]
+      (if (< (u/vec-dist matrix reper sol) (u/vec-dist matrix reper (last @best))) (swap! best conj sol))
+      (if (< temp 1)
+        (reverse @best)
+        (recur (* temp (- 1 cr)) (calculate-cost matrix reper sol temp) )))))
+```
 * For every loop:
     * temp decrease, acceptance probability decrease
     * cost is calculated by calling ``` (calculate-cost matrix reper sol temp)```
@@ -81,3 +89,8 @@ for global minimum.
 
 When temperature drops below 1, looping is over and function ```simulate-annealing!```
 returns list of best solutions (indices of documents numbers in db).
+``` clojure
+(if (< temp 1)
+        (reverse @best)
+ ....)
+```
