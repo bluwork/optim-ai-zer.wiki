@@ -4,43 +4,73 @@ For text normalization and tokenization, stop-words and stemming, [peco](https:/
 ``` clojure
 (def token-stem (tokenizer [:lower-case  :remove-stop-words :porter-stem]))
 ```
-For keeping reference on all unique keywords in corpus, we use:
 ``` clojure
-(def unique-words (atom #{}))
+(defn tokenize-and-filter
+  "Returns tokenized and filtered text"
+  [text freq]
+  (let [tokens (token-stem text) freqs (frequencies tokens)]
+    (filter (complement nil?)(map #(if (>= (freqs %) freq) %) tokens))))
 ```
-Prefered frequency (e.g. tokens with frequency in document less than 2 will not be used in calculation). For corpus prepared with links in feed.clj (380 documents), best results are with pref-frequency value 1.
 ``` clojure
-(def pref-frequency 1)
+(defn filtered-corpus
+  "Returns tokenized and filtered each document in corpus"
+  [corpus]
+  (map #(tokenize-and-filter (:content %) min-freq) corpus))
 ```
-For tokenization, stemming and stop-words removal we call func ``` (tokenize text)```
 ``` clojure
-(defn tokenize
-  "Returns tokenized text (input is :content value from article)"
-  [text]
-  (token-stem text))
+(def filtered (filtered-corpus corpus))
 ```
-To later calculate values for DTM, we must clean token list for every document.
 ``` clojure
-(defn single-article-kwords
-  "Returns keywords with frequency for given tokenized text"
-  [tokenized-text freq]
-  (into {} (filter #(> (val %) freq) (frequencies tokenized-text))))
+(defn tf
+  "Return single term frequency in given doc"
+  [term doc]
+  (if (some #(= term %) doc)
+    (double (/ ((frequencies doc) term) (count doc)))
+    0.0))
 ```
-This function return all unique words for given corpus (e.g. 380 documents).
+``` clojure
+(defn doc-with-term
+  [term filtered-corpus]
+  (apply + (map (fn [doc] (if (some #(= term %) (keys (frequencies doc)))
+                            1
+                           0)) filtered-corpus)))
+```
+``` clojure
+(defn idf
+  "Return idf value of single term in corpus"
+  [term]
+  (Math/log (/ (count filtered) (+ 1 (doc-with-term term filtered)))))
+```
 ``` clojure
 (defn corpus-uniques
   "Return unique keywords for given corpus"
-  [corpus]
-  (set (apply concat (map (fn [x]  (keys (single-article-kwords (tokenize (:content  x)) pref-frequency))) corpus))))
-```
-Reference to all unique keywords must be created.
-``` clojure
-(defn remember-uniques
-  [corpus]
-  (let [cu (corpus-uniques corpus)]
-    (reset! unique-words (vec cu))))
+  [filtered-corpus]
+  (set (mapcat #(set %) filtered-corpus)))
 ```
 ``` clojure
-(remember-uniques corpus)
+(def uniques (corpus-uniques filtered))
 ```
-
+``` clojure
+(defn idf-uniques
+  [uniques]
+  (apply hash-map (mapcat (fn [word] [word (idf word)]) uniques)))
+```
+``` clojure
+(def idfs (idf-uniques uniques))
+```
+``` clojure
+(defn generate-dt-row
+  [document]
+    (map (fn [uniq-word] (if (some #(=  % uniq-word) document)
+                         (* (tf uniq-word document) (idfs uniq-word))
+                         0.0)) uniques))
+```
+``` clojure
+(defn dt-m
+  "Create document term matrix for each article using Neanderthal"
+  []
+  (u/dge-matrix (map #(generate-dt-row %) filtered)))
+```
+``` clojure
+(def matrix (dt-m))
+```
