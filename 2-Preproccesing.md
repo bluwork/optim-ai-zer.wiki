@@ -4,7 +4,7 @@ For text normalization and tokenization, stop-words and stemming, [peco](https:/
 ``` clojure
 (def token-stem (tokenizer [:lower-case  :remove-stop-words :porter-stem]))
 ```
-* Function above digest given text:
+* Function below digest given text:
      * first create tokens using tokenizer defined above.
      * second filter (remove) all tokens which have frequency below value defined in second parameter.
 ``` clojure
