@@ -10,3 +10,5 @@ Entry in database looks like this:
 |id|title|link|content|
 |--|-----|----|-------|
 |93|Mystery dinosaur ...|https:/ /www.reuters.com/article...|PARIS (Reuters) - The 9-metre long (30 ft) skeleton ...|
+
+For now, while app is still in early release, you can change links only in optim-ai-zer.prep.feed namespace.
