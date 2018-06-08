@@ -1,6 +1,6 @@
 
 
-
+[source](https://github.com/masandcomm/optim-ai-zer/blob/master/src/optim_ai_zer/algos/simann.clj)
 
 How this algorithm works? 
 
