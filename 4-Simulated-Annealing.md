@@ -2,7 +2,7 @@
 
 [Source code](https://github.com/masandcomm/optim-ai-zer/blob/master/src/optim_ai_zer/algos/simann.clj)
 ## What is purpose of using this algorithm?
-Purpose is to find most similar documents in corpus for given document.
+Purpose is to find most similar documents in corpus for given document from corpus.
 ## What are inputs and what are outputs?
 
 Inputs are transformed documents, more precisely their numerical representations in document term matrix and document for whom we search similar documents.
@@ -11,20 +11,30 @@ Outputs are indices of documents (which we use to fetch similar documents from d
 
 Other parameters we are need are initial temperature and cooling rate.
 
-How this algorithm works? 
+## How this algorithm works? 
 
-* starts with a random solution
+* starts with a random solution (e.g. best solution is random index of documents in database).
 
-* uses variable representing the temperature which start high and gradually gets lower.
+* uses variable representing the temperature which start high and gradually gets lower(e.g. initial temperature is 10000, cooling rate is 0.003, and for each iteration temperature drops using formula:
+    * ```temp = temp * (1 - cooling rate)```
+    * e.g. initial value is 10000, next iteration 9970, 9941, ... , 9851, ..., 0
 
-* cost is calculated before and after the change, and the costs are compared:
+* cost is calculated before and after the change, and the costs are compared (e.g. cost is cosine distance which we calculate between 2 documents in document matrix):
 
-    * new cost is lower - new solution becomes the current solution - similar to hill climbing
-    * new cost is higher - new solution can still become better solution with a certain probability (probability depends from temperature value).
+    * new dist is lower - new solution becomes the current solution - similar to hill climbing
+    * new dist is higher - new solution can still become better solution with a certain probability (probability depends from temperature value).
 
 * temperature: willingness to accept a worse solution
 
-    Formula: p=e^((-highcost-lowcost)/temperature)
+``` clojure
+(defn acceptance-probability
+  "Returns probability based on distances and temperature."
+  [curr-dist new-dist temp]
+  (if (< new-dist curr-dist)
+    1.0
+    (Math/exp (/ (- curr-dist new-dist) temp))))
+```
+    
     
     
 * when starts, temperature is very high, exponent is near 0, probability is almost 1
@@ -103,3 +113,4 @@ returns list of best solutions (indices of documents numbers in db).
         (reverse @best)
  ....)
 ```
+And finally, algorithm returns list in format [in1 in2 in3 in4 ...], where in1..4 are indices of documents in database (e.g. [35 120 345 44] are indices of documents 36 121 346 45 (MySQL starts first index from 1, we must add + 1 for every index.)
