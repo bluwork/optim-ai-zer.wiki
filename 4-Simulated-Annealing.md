@@ -1,6 +1,15 @@
 
 
-[source](https://github.com/masandcomm/optim-ai-zer/blob/master/src/optim_ai_zer/algos/simann.clj)
+[Source code](https://github.com/masandcomm/optim-ai-zer/blob/master/src/optim_ai_zer/algos/simann.clj)
+## What is purpose of using this algorithm?
+Purpose is to find most similar documents in corpus for given document.
+## What are inputs and what are outputs?
+
+Inputs are transformed documents, more precisely their numerical representations in document term matrix and document for whom we search similar documents.
+
+Outputs are indices of documents (which we use to fetch similar documents from database).
+
+Other parameters we are need are initial temperature and cooling rate.
 
 How this algorithm works? 
 
@@ -11,7 +20,7 @@ How this algorithm works?
 * cost is calculated before and after the change, and the costs are compared:
 
     * new cost is lower - new solution becomes the current solution - similar to hill climbing
-    * new cost is higher - new solution can still become the current solution with a certain probability.
+    * new cost is higher - new solution can still become better solution with a certain probability (probability depends from temperature value).
 
 * temperature: willingness to accept a worse solution
 
